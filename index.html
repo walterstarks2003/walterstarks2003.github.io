@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walter Starks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --ink: #1A1A18;
+    --ink-muted: #4A4A46;
+    --ink-faint: #8A8A85;
+    --gold: #C8A96E;
+    --gold-light: #E8D5A8;
+    --white: #FDFCFA;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--white); color: var(--ink); font-family: 'Montserrat', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
+  .cursor { width: 8px; height: 8px; background: var(--ink); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; transition: transform 0.15s ease; }
+  .cursor-ring { width: 32px; height: 32px; border: 1px solid var(--ink); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9998; transition: transform 0.4s ease, width 0.3s ease, height 0.3s ease, border-color 0.3s ease; }
+  body.hovering .cursor-ring { width: 48px; height: 48px; border-color: var(--gold); }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1000; opacity: 0.5; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 2rem 4rem; mix-blend-mode: multiply; }
+  .nav-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 300; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a { font-size: 0.65rem; font-weight: 400; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; transition: color 0.3s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
+  .hero-text { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 4rem 6rem 4rem; position: relative; z-index: 2; }
+  .hero-eyebrow { font-size: 0.6rem; font-weight: 400; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; opacity: 0; animation: fadeUp 1s ease 0.3s forwards; }
+  .hero-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(4rem, 7vw, 7rem); font-weight: 300; line-height: 0.9; letter-spacing: -0.02em; margin-bottom: 2rem; opacity: 0; animation: fadeUp 1s ease 0.5s forwards; }
+  .hero-name em { font-style: italic; color: var(--ink-muted); }
+  .hero-desc { font-size: 0.75rem; font-weight: 300; letter-spacing: 0.15em; color: var(--ink-muted); line-height: 2; max-width: 280px; opacity: 0; animation: fadeUp 1s ease 0.7s forwards; }
+  .hero-cta { margin-top: 3rem; opacity: 0; animation: fadeUp 1s ease 0.9s forwards; }
+  .btn-outline { display: inline-block; font-size: 0.6rem; font-weight: 400; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 0.5rem; transition: color 0.3s, border-color 0.3s; }
+  .btn-outline:hover { color: var(--gold); }
+  .hero-image { position: relative; overflow: hidden; background: var(--cream); }
+  .hero-image-placeholder { width: 100%; height: 100%; background: linear-gradient(160deg, var(--cream) 0%, #E8E0D0 100%); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; color: var(--ink-faint); letter-spacing: 0.1em; }
+  .hero-counter { position: absolute; bottom: 6rem; right: 4rem; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--ink-faint); writing-mode: vertical-rl; transform: rotate(180deg); opacity: 0; animation: fadeIn 1s ease 1.2s forwards; }
+  .hero-scroll { position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; z-index: 2; opacity: 0; animation: fadeIn 1s ease 1.4s forwards; }
+  .hero-scroll span { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--ink-faint); }
+  .scroll-line { width: 1px; height: 40px; background: var(--gold); animation: scrollPulse 2s ease infinite; }
+  .marquee-wrap { padding: 1.5rem 0; background: var(--ink); overflow: hidden; white-space: nowrap; }
+  .marquee-track { display: inline-flex; animation: marquee 20s linear infinite; }
+  .marquee-item { font-size: 0.6rem; font-weight: 300; letter-spacing: 0.4em; text-transform: uppercase; color: var(--cream); padding: 0 3rem; opacity: 0.6; }
+  .marquee-item.accent { color: var(--gold); opacity: 1; }
+  .section { padding: 8rem 4rem; }
+  .section-label { font-size: 0.55rem; font-weight: 400; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); margin-bottom: 3rem; display: flex; align-items: center; gap: 1.5rem; }
+  .section-label::before { content: ''; display: inline-block; width: 30px; height: 1px; background: var(--gold); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .about-headline { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.01em; }
+  .about-headline em { font-style: italic; color: var(--ink-muted); }
+  .about-body { font-size: 0.8rem; line-height: 2.2; color: var(--ink-muted); font-weight: 300; }
+  .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; padding-top: 3rem; border-top: 1px solid var(--cream); }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; color: var(--ink); line-height: 1; }
+  .stat-label { font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-top: 0.5rem; }
+  .feed-section { padding: 6rem 0; background: var(--cream); }
+  .feed-header { padding: 0 4rem 4rem; display: flex; justify-content: space-between; align-items: flex-end; }
+  .feed-title { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 300; line-height: 1; }
+  .feed-ig-link { font-size: 0.6rem; font-weight: 400; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; display: flex; align-items: center; gap: 0.75rem; transition: color 0.3s; }
+  .feed-ig-link:hover { color: var(--gold); }
+  .feed-ig-link::after { content: '→'; font-size: 1rem; font-family: 'Cormorant Garamond', serif; }
+  #behold-feed { padding: 0 2rem; }
+  behold-widget { --behold-border-radius: 0; --behold-grid-gap: 4px; }
+  .contact-section { padding: 10rem 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  .contact-headline { font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 5vw, 5rem); font-weight: 300; line-height: 1; }
+  .contact-headline em { font-style: italic; }
+  .contact-email { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; font-style: italic; color: var(--ink-muted); text-decoration: none; display: block; margin-bottom: 3rem; transition: color 0.3s; }
+  .contact-email:hover { color: var(--gold); }
+  .socials { display: flex; gap: 2rem; }
+  .social-link { font-size: 0.6rem; font-weight: 400; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; transition: color 0.3s; }
+  .social-link:hover { color: var(--ink); }
+  footer { padding: 2rem 4rem; border-top: 1px solid var(--cream); display: flex; justify-content: space-between; align-items: center; }
+  .footer-copy { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--ink-faint); }
+  .footer-ig { font-size: 0.6rem; letter-spacing: 0.15em; color: var(--ink-faint); text-decoration: none; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scrollPulse { 0%, 100% { transform: scaleY(1); opacity: 1; } 50% { transform: scaleY(0.5); opacity: 0.4; } }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  @media (max-width: 768px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-image { height: 60vw; }
+    .hero-text { padding: 2rem 2rem 4rem; }
+    .section { padding: 5rem 2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .feed-header { padding: 0 2rem 3rem; flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+    #behold-feed { padding: 0 1rem; }
+    .contact-section { grid-template-columns: 1fr; padding: 6rem 2rem; gap: 3rem; }
+    footer { padding: 2rem; flex-direction: column; gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<nav>
+  <a href="#" class="nav-logo">Walter Starks</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">Model · Creator · Athlete</p>
+    <h1 class="hero-name">Walter<br><em>Starks</em></h1>
+    <p class="hero-desc">Based in South Florida · Runway, editorial, and commercial modeling. Represented by vision.</p>
+    <div class="hero-cta"><a href="#portfolio" class="btn-outline">View Portfolio</a></div>
+  </div>
+  <div class="hero-image">
+    <div class="hero-image-placeholder">Add your hero image here</div>
+  </div>
+  <div class="hero-counter">@thewalterstarks</div>
+  <div class="hero-scroll"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item">Walter Starks</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Model</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">South Florida</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Runway</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Editorial</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Commercial</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Walter Starks</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Model</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">South Florida</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Runway</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Editorial</span><span class="marquee-item accent">·</span>
+    <span class="marquee-item">Commercial</span><span class="marquee-item accent">·</span>
+  </div>
+</div>
+<section class="section" id="about">
+  <div class="section-label">About</div>
+  <div class="about-grid">
+    <div class="reveal">
+      <h2 class="about-headline">Where discipline<br>meets <em>presence</em></h2>
+    </div>
+    <div class="reveal">
+      <p class="about-body">6'0" model and creator based in Boca Raton, Florida. A finance graduate, runway coach, and multi-sport athlete — the rare combination of precision, physicality, and creative instinct.<br><br>Available for runway, editorial, commercial, and brand collaborations. Every frame is intentional.</p>
+      <div class="about-stats">
+        <div><div class="stat-num">6'0"</div><div class="stat-label">Height</div></div>
+        <div><div class="stat-num">FL</div><div class="stat-label">Based in South Florida</div></div>
+        <div><div class="stat-num">RW</div><div class="stat-label">Runway Experience</div></div>
+        <div><div class="stat-num">EDI</div><div class="stat-label">Editorial Ready</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="feed-section" id="portfolio">
+  <div class="feed-header">
+    <div class="reveal">
+      <div class="section-label">Portfolio</div>
+      <h2 class="feed-title">Latest<br><em style="font-family:'Cormorant Garamond',serif;font-style:italic;">Work</em></h2>
+    </div>
+    <a href="https://instagram.com/thewalterstarks" target="_blank" class="feed-ig-link reveal">Follow on Instagram</a>
+  </div>
+  <div id="behold-feed">
+    <behold-widget feed-id="VEU0ap4wlBpyb8twalMa"></behold-widget>
+  </div>
+</section>
+<section class="contact-section" id="contact">
+  <div class="reveal">
+    <div class="section-label">Contact</div>
+    <h2 class="contact-headline">Let's<br>work<br><em>together</em></h2>
+  </div>
+  <div class="reveal">
+    <a href="mailto:your@email.com" class="contact-email">your@email.com</a>
+    <div class="socials">
+      <a href="https://instagram.com/thewalterstarks" target="_blank" class="social-link">Instagram</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <span class="footer-copy">© 2026 Walter Starks. All rights reserved.</span>
+  <a href="https://instagram.com/thewalterstarks" target="_blank" class="footer-ig">@thewalterstarks</a>
+</footer>
+<script src="https://w.behold.so/widget.js" type="module"></script>
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    cursor.style.transform = 'translate(' + (mouseX-4) + 'px,' + (mouseY-4) + 'px)';
+  });
+  function animateRing() {
+    ringX += (mouseX - ringX - 16) * 0.12;
+    ringY += (mouseY - ringY - 16) * 0.12;
+    ring.style.transform = 'translate(' + ringX + 'px,' + ringY + 'px)';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hovering'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hovering'));
+  });
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
